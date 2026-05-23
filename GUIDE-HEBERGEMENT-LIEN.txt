@@ -1,0 +1,42 @@
+GUIDE HEBERGEMENT ET LIEN CLIENT
+Registre Recettes & Dépenses AE — La Fabrique Astucieuse
+
+POURQUOI UTILISER UN LIEN NAVIGATEUR ?
+
+Un lien web GitHub Pages permet à la cliente d’ouvrir l’application directement dans Safari, Chrome, Edge ou Firefox.
+C’est plus simple sur téléphone et tablette qu’un fichier HTML ouvert depuis un aperçu d’e-mail ou une application de lecture.
+
+COMMENT PUBLIER GRATUITEMENT SUR GITHUB PAGES
+
+1. Créez un compte GitHub si besoin.
+2. Créez un nouveau dépôt.
+3. Déposez les fichiers index.html et .nojekyll à la racine du dépôt.
+4. Allez dans Settings > Pages.
+5. Choisissez Deploy from branch.
+6. Choisissez main puis / root.
+7. Attendez quelques minutes.
+8. Votre lien sera de ce type :
+   https://USERNAME.github.io/REPOSITORY/
+
+QUOI ENVOYER AUX CLIENTES ?
+
+Envoyez le lien normal :
+https://USERNAME.github.io/REPOSITORY/
+
+Ce lien ouvre une version vierge, prête à configurer.
+
+Pour vos captures Etsy ou vos tests, utilisez :
+https://USERNAME.github.io/REPOSITORY/?demo=1
+
+Cette version affiche les données de démonstration seulement si aucune sauvegarde utilisateur n’existe déjà dans le navigateur.
+
+PHRASE A METTRE DANS LE PDF OU LA NOTICE CLIENTE
+
+Sur téléphone, ouvrez le lien d’accès dans Safari ou Chrome. N’ouvrez pas le fichier depuis l’aperçu d’un e-mail ou une application de lecture.
+
+RAPPEL SAUVEGARDE
+
+Les données restent dans le navigateur utilisé.
+Si la cliente utilise le même appareil, le même navigateur et le même lien, ses données reviennent automatiquement à chaque ouverture.
+Elle n’a pas besoin d’importer son JSON à chaque fois.
+Le JSON sert surtout à protéger ses données, les transférer vers un autre appareil ou les restaurer en cas de problème.

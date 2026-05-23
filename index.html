@@ -1,4 +1,12 @@
 <!doctype html>
+<!--
+Registre Recettes & Dépenses AE
+© La Fabrique Astucieuse
+
+Produit numérique protégé.
+Usage réservé à l’acheteur.
+Copie, revente, redistribution, partage public, reproduction du design ou extraction du code interdits.
+-->
 <html lang="fr" data-theme="minimal">
 <head>
   <meta charset="utf-8">
@@ -3038,6 +3046,77 @@
       background: color-mix(in srgb, var(--panel-solid) 52%, transparent);
     }
 
+
+    .startup-fallback {
+      max-width: 860px;
+      margin: 36px auto;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--accent-3) 42%, transparent), transparent 62%),
+        var(--panel);
+      box-shadow: var(--shadow-soft);
+      color: var(--text);
+    }
+
+    .startup-fallback h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 5vw, 34px);
+    }
+
+    .startup-fallback p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .startup-fallback .fallback-help {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      animation: revealFallbackHelp .01s linear 1.6s forwards;
+    }
+
+    @keyframes revealFallbackHelp {
+      to { opacity: 1; max-height: 420px; margin-top: 12px; }
+    }
+
+    .storage-soft-notice,
+    .license-card {
+      border: 1px solid color-mix(in srgb, var(--info) 22%, var(--line));
+      background: color-mix(in srgb, var(--info) 8%, var(--panel));
+      border-radius: 18px;
+      padding: 14px 16px;
+      color: var(--text);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .storage-soft-notice {
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .app-license-footer {
+      margin: 18px auto 96px;
+      max-width: min(1120px, calc(100% - 28px));
+      padding: 14px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--panel-solid) 72%, transparent);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (max-width: 820px) {
+      .startup-fallback { margin: 18px auto; padding: 18px; }
+      .app-license-footer { margin-bottom: calc(120px + env(safe-area-inset-bottom)); }
+    }
+
     .print-only { display: none; }
 
     .qa-panel {
@@ -3897,9 +3976,23 @@
           <button class="btn soft" data-action="export-json">Export JSON</button>
         </div>
       </header>
-      <section id="app" class="view" aria-live="polite"></section>
+      <section id="app" class="view" aria-live="polite">
+        <div id="startupFallback" class="startup-fallback no-print" role="status" aria-live="polite">
+          <h1>Chargement de votre registre…</h1>
+          <p>Votre application se prépare dans le navigateur.</p>
+          <div class="fallback-help">
+            <h2>Votre registre ne semble pas s’être ouvert dans un navigateur compatible.</h2>
+            <p>Si vous avez ouvert ce fichier depuis un e-mail, un aperçu iPhone, Fichiers, PDFElement ou une application de lecture, certaines fonctions peuvent être bloquées. Pour utiliser le registre, ouvrez le lien d’accès dans Safari, Chrome, Edge ou Firefox.</p>
+            <p>Pour une première configuration, l’ordinateur est recommandé.</p>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
+
+  <footer class="app-license-footer no-print">
+    © La Fabrique Astucieuse — Registre Recettes & Dépenses AE. Usage personnel et professionnel réservé à l’acheteur. Copie, revente, redistribution, partage du fichier, reproduction du design ou extraction du code interdits.
+  </footer>
 
   <nav class="bottom-nav" id="bottomNav" aria-label="Navigation mobile"></nav>
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true"></div>
@@ -3911,6 +4004,36 @@
 
   <script>
     "use strict";
+
+    if (typeof window.structuredClone !== "function") {
+      window.structuredClone = function structuredClonePolyfill(value) {
+        return JSON.parse(JSON.stringify(value));
+      };
+    }
+
+    let storageUnavailable = false;
+
+    function showStartupFallback(error) {
+      const fallback = document.getElementById("startupFallback");
+      const app = document.getElementById("app");
+      if (!fallback || !app) return;
+      fallback.innerHTML = `
+        <h1>Votre registre ne semble pas s’être ouvert dans un navigateur compatible.</h1>
+        <p>Si vous avez ouvert ce fichier depuis un e-mail, un aperçu iPhone, Fichiers, PDFElement ou une application de lecture, certaines fonctions peuvent être bloquées. Pour utiliser le registre, ouvrez le lien d’accès dans Safari, Chrome, Edge ou Firefox.</p>
+        <p>Pour une première configuration, l’ordinateur est recommandé.</p>
+      `;
+      app.innerHTML = "";
+      app.appendChild(fallback);
+      if (error) console.error(error);
+    }
+
+    window.addEventListener("error", (event) => {
+      showStartupFallback(event.error || event.message);
+    });
+
+    window.addEventListener("unhandledrejection", (event) => {
+      showStartupFallback(event.reason || "Erreur inattendue");
+    });
 
     const APP_KEY = "registre-ae-pro-state-v1";
     const VERSION = "1.0.0";
@@ -4040,7 +4163,7 @@
       .replace(/\s+/g, " ")
       .trim();
 
-    function defaultState() {
+    function createDemoState() {
       const year = 2026;
       const clients = [
         { id: "cl_demo_1", name: "Camille Martin", company: "Studio Camaïeu", email: "camille@studiocamaieu.fr", phone: "06 12 45 78 90", address: "12 rue des Lilas, 44000 Nantes", siret: "912 345 678 00012", notes: "Cliente fidèle, templates et prestations Canva." },
@@ -4153,6 +4276,74 @@
       };
     }
 
+
+    function defaultState() {
+      const fresh = createDemoState();
+      const year = 2026;
+      fresh.theme = "minimal";
+      fresh.modeInterface = "debutant";
+      fresh.activeYear = year;
+      fresh.activity = {
+        ...fresh.activity,
+        name: "",
+        eiMention: true,
+        siret: "",
+        address: "",
+        postalCode: "",
+        city: "",
+        email: "",
+        phone: "",
+        website: "",
+        logo: "",
+        createdAt: "",
+        currency: "€",
+        mainActivity: "",
+        activityCategory: "service",
+        vatStatus: "unknown",
+        vatStartDate: "",
+        defaultVatRate: 0,
+        socialRate: 0,
+        withholdingTax: false,
+        taxRate: 0,
+        accountHolder: "",
+        iban: "",
+        bic: "",
+        bankName: "",
+        paymentLink: "",
+        paymentMessage: ""
+      };
+      fresh.settings = {
+        ...fresh.settings,
+        theme: "minimal",
+        modeInterface: "debutant",
+        currency: "€",
+        activeYear: year,
+        years: [year],
+        vatStatus: "unknown",
+        defaultVatRate: 0,
+        receiptCategories: SALE_CATEGORIES.slice(),
+        expenseCategories: EXPENSE_CATEGORIES.slice(),
+        paymentModes: PAYMENT_MODES.slice(),
+        saleChannels: SALE_CHANNELS.slice(),
+        invoicePrefix: "FA-",
+        quotePrefix: "DE-",
+        creditPrefix: "AV-",
+        nextNumber: 1,
+        invoiceFormat: "{PREFIX}{YEAR}-{NUMBER}"
+      };
+      fresh.receipts = [];
+      fresh.expenses = [];
+      fresh.invoices = [];
+      fresh.quotes = [];
+      fresh.credits = [];
+      fresh.clients = [];
+      fresh.suppliers = [];
+      fresh.objectives = { annualRevenue: 0, monthlyRevenue: 0, netResult: 0, maxExpenses: 0, salesCount: 0, savings: 0 };
+      fresh.lastSaved = null;
+      fresh.lastJSONExportAt = null;
+      return fresh;
+    }
+
     function receipt(date, client, invoiceNumber, description, amountHT, vatRate, status, channel, category, paymentMode) {
       const tva = round2(amountHT * vatRate / 100);
       return { id: uid("re"), date, year: yearOfDate(date), month: monthOfDate(date), client, invoiceNumber, description, amountHT, vatRate, vatAmount: tva, amountTTC: round2(amountHT + tva), status, paymentMode, channel, category, note: "" };
@@ -4168,7 +4359,7 @@
     }
 
     function createBlankClientState(theme = state?.theme || "minimal") {
-      const fresh = defaultState();
+      const fresh = createDemoState();
       fresh.theme = normalizeThemeName(theme);
       fresh.modeInterface = "debutant";
       fresh.activeYear = new Date().getFullYear();
@@ -4334,14 +4525,52 @@
       return "TVA appliquée car la date est après votre assujettissement.";
     }
 
+
+    function isDemoMode() {
+      try {
+        return new URLSearchParams(window.location?.search || "").get("demo") === "1";
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function isStartupErrorTest() {
+      try {
+        const params = new URLSearchParams(window.location?.search || "");
+        return params.get("qa") === "1" && params.get("forceStartError") === "1";
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function canUseLocalStorage() {
+      try {
+        const key = "__registre_ae_storage_test__";
+        window.localStorage.setItem(key, "ok");
+        const ok = window.localStorage.getItem(key) === "ok";
+        window.localStorage.removeItem(key);
+        storageUnavailable = !ok;
+        return ok;
+      } catch (error) {
+        storageUnavailable = true;
+        return false;
+      }
+    }
+
+    function storageNoticeHTML() {
+      if (!storageUnavailable) return "";
+      return `<div class="storage-soft-notice no-print">Sauvegarde automatique non disponible dans ce contexte. Vous pouvez utiliser l’outil, mais pensez à exporter une sauvegarde JSON pour conserver vos données.</div>`;
+    }
+
     function loadState() {
       const fallback = defaultState();
       try {
-        const raw = localStorage.getItem(APP_KEY);
-        state = raw ? sanitizeState(deepMerge(fallback, JSON.parse(raw))) : fallback;
+        const raw = canUseLocalStorage() ? localStorage.getItem(APP_KEY) : "";
+        if (raw) state = sanitizeState(deepMerge(fallback, JSON.parse(raw)));
+        else state = isDemoMode() ? sanitizeState(createDemoState()) : fallback;
       } catch (error) {
         console.warn("Impossible de charger la sauvegarde locale", error);
-        state = fallback;
+        state = isDemoMode() ? sanitizeState(createDemoState()) : fallback;
       }
       state.activeYear = normalizeActiveYear(state.activeYear || state.settings.activeYear || new Date().getFullYear());
       state.settings.activeYear = state.activeYear;
@@ -4350,8 +4579,8 @@
       state.settings.years = normalizeYears(state.settings.years);
       state.theme = normalizeThemeName(state.theme || state.settings.theme || "minimal");
       state.settings.theme = state.theme;
-        state.activity.vatStatus = normalizeVatStatus(state.activity.vatStatus || state.settings.vatStatus || "unknown");
-        state.settings.vatStatus = state.activity.vatStatus;
+      state.activity.vatStatus = normalizeVatStatus(state.activity.vatStatus || state.settings.vatStatus || "unknown");
+      state.settings.vatStatus = state.activity.vatStatus;
       applyTheme(state.theme, false);
       recalculateAll();
     }
@@ -4367,12 +4596,18 @@
       state.settings.currency = state.activity.currency || state.settings.currency || "€";
       state.theme = normalizeThemeName(state.settings.theme || state.theme || "minimal");
       state.settings.theme = state.theme;
+      if (!canUseLocalStorage()) {
+        if (showToast) toast("Sauvegarde automatique non disponible. Exportez un JSON pour conserver vos données.", "warning");
+        refreshChrome();
+        return;
+      }
       try {
         localStorage.setItem(APP_KEY, JSON.stringify(state));
         if (showToast) toast("Sauvegardé sur cet appareil");
       } catch (error) {
-        toast("Sauvegarde impossible : stockage local plein", "danger");
-        console.error(error);
+        storageUnavailable = true;
+        if (showToast) toast("Sauvegarde automatique non disponible. Exportez un JSON pour conserver vos données.", "warning");
+        console.warn(error);
       }
       refreshChrome();
     }
@@ -4796,7 +5031,7 @@
         guide: renderGuide,
         settings: renderSettings
       };
-      el("app").innerHTML = (views[currentView] || renderHome)();
+      el("app").innerHTML = storageNoticeHTML() + (views[currentView] || renderHome)();
       if (preserveDraft) restoreCurrentDrafts();
       if (currentView === "invoices" && activeInvoiceId) {
         const node = document.querySelector(`[data-invoice-card="${activeInvoiceId}"]`);
@@ -6646,7 +6881,7 @@
       ];
       return `
         ${pageHead("Exports", "Sauvegardes & impressions", "Sauvegardez, exportez et imprimez vos données sans compte ni abonnement.")}
-        <div class="helper-note">Vos données restent dans ce navigateur. Le JSON est la sauvegarde complète à exporter avant de changer d'ordinateur ou de navigateur.</div>
+        <div class="helper-note">Vos données sont enregistrées automatiquement dans ce navigateur lorsque l’environnement le permet. Si vous utilisez le même appareil, le même navigateur et le même lien, vos données reviennent automatiquement à chaque ouverture.</div><div class="helper-note">Vous n’avez pas besoin d’importer votre sauvegarde JSON à chaque fois. Exportez un JSON régulièrement comme copie de sécurité, surtout avant de changer d’appareil, de vider vos données ou de nettoyer l’historique du navigateur. Importez un JSON seulement pour restaurer vos données, les transférer vers un autre appareil ou retrouver une sauvegarde précédente.</div>
         <div class="kpi-grid">
           ${kpi("Enregistrement local automatique", state.lastSaved ? formatDateTime(state.lastSaved) : "Actif au démarrage", "Dans ce navigateur", "info")}
           ${kpi("Dernier export JSON", state.lastJSONExportAt ? formatDateTime(state.lastJSONExportAt) : "Aucun export JSON", "Sauvegarde transférable", state.lastJSONExportAt ? "success" : "warning")}
@@ -6673,7 +6908,7 @@
             <div class="action-tile"><div><strong>Vider toutes les données</strong><div class="tiny">Action définitive après confirmation.</div></div><button class="btn danger" data-action="clear-all">Vider</button></div>
           </div></div>
         </div>
-        <div class="alert warn section">Cet outil est une aide à la gestion et à la prévision. Il ne remplace pas un expert-comptable, un conseiller fiscal, un avocat ou les informations officielles de l'administration. Vérifiez toujours les obligations adaptées à votre situation.</div>`;
+        <div class="helper-note section">Votre sauvegarde JSON contient vos données. Elle sert à restaurer ou transférer votre propre registre. Elle ne doit pas être utilisée pour redistribuer l’application.</div><div class="alert warn section">Cet outil est une aide à la gestion et à la prévision. Il ne remplace pas un expert-comptable, un conseiller fiscal, un avocat ou les informations officielles de l'administration. Vérifiez toujours les obligations adaptées à votre situation.</div>`;
     }
 
     function renderGuide() {
@@ -6706,6 +6941,13 @@
             ${messageCard({ title: "TVA estimative", text: "À vérifier selon votre situation.", tone: "info", icon: "%" })}
           </div>
         </div>
+
+        <div class="card section license-card">
+          <div class="section-title"><div><h2>Licence d’utilisation</h2><p class="muted">Une mention discrète pour protéger le fichier, sans jamais apparaître sur vos documents client.</p></div><span class="badge info">Licence</span></div>
+          <p class="muted">Ce fichier est fourni pour votre usage personnel ou professionnel uniquement. Vous pouvez l’utiliser pour suivre votre propre activité, mais vous ne pouvez pas le copier, le revendre, le redistribuer, le partager publiquement, l’offrir à d’autres personnes, modifier le code pour créer un produit concurrent ou reproduire son design, sa structure, ses textes ou ses fonctionnalités.</p>
+          <p class="tiny">Les données que vous saisissez dans l’application vous appartiennent. La restriction concerne uniquement le fichier, le code, le design, les textes et la structure du produit.</p>
+        </div>
+        <div class="helper-note section">Sur téléphone ou tablette, ouvrez le lien d’accès dans Safari ou Chrome. N’ouvrez pas le fichier HTML depuis l’aperçu d’un e-mail ou une application de lecture, car certaines fonctions peuvent être bloquées. Si vous utilisez le même appareil, le même navigateur et le même lien, vos données reviennent automatiquement à chaque ouverture. Vous n’avez pas besoin d’importer votre sauvegarde JSON à chaque ouverture.</div>
         <div class="grid two section">${items.map(([badge, title, body]) => `<details class="card guide-card" open><summary><span class="guide-badge ${badge === "Important" ? "important" : badge === "Astuce" ? "astuce" : ""}">${escapeHTML(badge)}</span><strong>${escapeHTML(title)}</strong></summary><p class="muted" style="margin-top:12px">${escapeHTML(body)}</p></details>`).join("")}</div>
         <div class="alert warn section">Cet outil est une aide à la gestion et à la prévision. Il ne remplace pas un expert-comptable, un conseiller fiscal, un avocat ou les informations officielles de l'administration. Vérifiez toujours les obligations adaptées à votre situation.</div>`;
     }
@@ -7035,7 +7277,7 @@
     function resetDemoData() {
       if (!confirm("Réinitialiser avec les données de démonstration ? Les données actuelles seront remplacées.")) return;
       const theme = state.theme;
-      state = defaultState();
+      state = createDemoState();
       state.theme = theme;
       state.settings.theme = theme;
       applyTheme(theme, false);
@@ -8042,7 +8284,17 @@
       box.classList.add("open");
     }
 
-    init();
+
+    function startApplication() {
+      try {
+        if (isStartupErrorTest()) throw new Error("Simulation QA du fallback de démarrage");
+        init();
+      } catch (error) {
+        showStartupFallback(error);
+      }
+    }
+
+    startApplication();
   </script>
 </body>
 </html>

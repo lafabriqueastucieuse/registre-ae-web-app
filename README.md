@@ -1,94 +1,61 @@
-# Registre Recettes & Dépenses AE — Version Web (GitHub Pages)
+# Registre Recettes & Dépenses AE — Application Web
 
-Mini-application privée de gestion (recettes, dépenses, factures, TVA estimative)
-prête à être hébergée sur **GitHub Pages**.
+Ceci est une application web statique fournie sous forme d’un seul fichier `index.html`.
 
-Un seul fichier HTML autonome (`index.html`). Aucune dépendance externe, aucun
-compte, aucune base de données : vos données sont enregistrées dans le navigateur
-de l'appareil que vous utilisez.
+Elle fonctionne :
+- en local, en ouvrant `index.html` dans un navigateur compatible ;
+- via GitHub Pages ;
+- sans serveur applicatif ;
+- sans compte utilisateur ;
+- sans base de données externe.
 
----
+Les données ne sont pas stockées sur GitHub. Elles restent dans le navigateur de chaque utilisatrice. La sauvegarde JSON sert à restaurer ou transférer les données.
 
-## Mise en ligne sur GitHub Pages
+## Publication GitHub Pages
 
-1. Créez un nouveau repository sur GitHub (par exemple `registre-ae`).
-2. Mettez **`index.html`** à la racine du repo.
-3. Ajoutez le fichier vide **`.nojekyll`** à la racine
-   (il empêche GitHub d'ignorer certains fichiers).
-4. Optionnel : copiez aussi ce `README.md`.
-5. Dans le repo, ouvrez **Settings → Pages**.
-6. Sous *Build and deployment*, choisissez **Source : Deploy from a branch**.
-7. Sélectionnez **Branch : `main`** et **Folder : `/ (root)`**, puis **Save**.
-8. Patientez ~1 minute. Le lien final apparaît en haut de la page et a la forme :
+1. Créer un repo GitHub.
+2. Déposer `index.html` et `.nojekyll` à la racine.
+3. Aller dans `Settings > Pages`.
+4. Source : `Deploy from branch`.
+5. Branch : `main`.
+6. Folder : `/ root`.
+7. L’URL finale sera :
 
-   ```
-   https://USERNAME.github.io/REPOSITORY/
-   ```
+```
+https://USERNAME.github.io/REPOSITORY/
+```
 
-C'est ce lien d'accès que vous ouvrirez ensuite dans Safari, Chrome, Edge ou
-Firefox, sur ordinateur comme sur téléphone.
+Lien client normal :
 
----
+```
+https://USERNAME.github.io/REPOSITORY/
+```
 
-## Utilisation sur téléphone ou tablette
+= version cliente vierge
 
-Pour une meilleure expérience :
+Lien démo :
 
-- Ouvrez le **lien d'accès** ci-dessus dans **Safari** (iPhone / iPad) ou
-  **Chrome** (Android).
-- N'ouvrez **pas** le fichier HTML directement depuis l'aperçu d'un e-mail,
-  l'application Fichiers, PDFElement ou une application de lecture : certaines
-  fonctions (stockage, JavaScript) peuvent y être bloquées.
-- Pour la **première configuration**, l'ordinateur est recommandé.
+```
+https://USERNAME.github.io/REPOSITORY/?demo=1
+```
 
-Si l'application s'ouvre dans un environnement non compatible, un écran
-explicatif s'affiche au lieu d'une page blanche.
+= version démo pour captures ou test
 
----
+## Sauvegarde JSON
 
-## Sauvegarde des données
+Le JSON est une sauvegarde complète des données de l’utilisatrice. Il sert à restaurer, transférer ou retrouver une ancienne sauvegarde. Il n’est pas nécessaire de l’importer à chaque ouverture si les données sont déjà visibles.
 
-- Les données sont enregistrées **automatiquement sur l'appareil**, dans le
-  navigateur que vous utilisez.
-- Si vous utilisez le **même appareil, le même navigateur et le même lien**,
-  vos données reviennent automatiquement.
-- Pensez à **exporter régulièrement une sauvegarde JSON** (menu
-  *Sauvegardes / Exports*), surtout avant :
-  - de changer d'ordinateur ou de téléphone,
-  - de changer de navigateur,
-  - de vider le cache du navigateur.
+## Licence d’utilisation
 
----
-
-## Utilisation locale (sans serveur)
-
-Vous pouvez aussi double-cliquer sur `index.html` pour l'ouvrir directement
-depuis votre ordinateur. Sur **téléphone**, préférez le lien GitHub Pages.
-
----
-
-## Mises à jour
-
-Pour publier une nouvelle version : remplacez simplement le fichier
-`index.html` dans le repo. GitHub Pages republie automatiquement.
-
----
-
-## Licence d'utilisation
-
-Ce produit est la propriété de **La Fabrique Astucieuse**.
-L'achat donne droit à une utilisation personnelle ou professionnelle pour
-l'activité de l'acheteur uniquement.
+Ce produit est la propriété de La Fabrique Astucieuse.
+L’achat donne droit à une utilisation personnelle ou professionnelle pour l’activité de l’acheteur uniquement.
 
 Il est interdit de :
-
 - copier ou dupliquer le fichier pour le redistribuer ;
 - revendre le fichier ou une version modifiée ;
-- partager publiquement le fichier ou le lien d'accès ;
+- partager publiquement le fichier ou le lien d’accès ;
 - extraire ou réutiliser le code pour créer un produit similaire ;
-- reproduire le design, les textes, la structure ou les fonctionnalités à des
-  fins commerciales ;
-- intégrer ce fichier dans une autre offre, formation, pack ou produit
-  numérique sans autorisation écrite.
+- reproduire le design, les textes, la structure ou les fonctionnalités à des fins commerciales ;
+- intégrer ce fichier dans une autre offre, formation, pack ou produit numérique sans autorisation écrite.
 
-Les données saisies par l'utilisateur restent ses propres données.
+Les données saisies par l’utilisateur restent ses propres données.
